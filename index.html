@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ethical Penetration Testing in Healthcare — Interactive Case Walkthrough</title>
+  <meta name="description" content="Quanta-style interactive walkthrough: theme → vocabulary → prompts → reveal sample answers." />
+  <style>
+    :root{
+      --bg: #fbfbf8;
+      --paper: #ffffff;
+      --ink: #171717;
+      --muted: #5b5b5b;
+      --hairline: rgba(0,0,0,.12);
+      --accent: #0b5fff;
+      --accent2:#6a00ff;
+      --good:#0b7a3c;
+      --warn:#b54708;
+      --shadow: 0 16px 40px rgba(0,0,0,.08);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{ box-sizing: border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 700px at 20% -10%, rgba(11,95,255,.12), transparent 60%),
+        radial-gradient(900px 600px at 90% 0%, rgba(106,0,255,.10), transparent 55%),
+        radial-gradient(900px 700px at 50% 110%, rgba(11,122,60,.08), transparent 55%),
+        var(--bg);
+      color:var(--ink);
+      font-family: var(--sans);
+      line-height: 1.55;
+    }
+    a{ color:var(--accent); text-decoration:none; }
+    a:hover{ text-decoration:underline; }
+
+    /* Layout */
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 26px 18px 90px;
+    }
+    header.hero{
+      background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.72));
+      border: 1px solid var(--hairline);
+      border-radius: calc(var(--radius) + 8px);
+      box-shadow: var(--shadow);
+      padding: 28px 22px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    header.hero:before{
+      content:"";
+      position:absolute; inset:-1px;
+      background:
+        radial-gradient(700px 360px at 20% 10%, rgba(11,95,255,.14), transparent 60%),
+        radial-gradient(550px 320px at 85% 30%, rgba(106,0,255,.10), transparent 55%);
+      pointer-events:none;
+      mix-blend-mode: multiply;
+      opacity: .9;
+    }
+    header.hero > *{ position: relative; }
+
+    .kicker{
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,.65);
+      border: 1px solid var(--hairline);
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.7);
+      backdrop-filter: blur(6px);
+    }
+    .kicker .dot{
+      width:9px;height:9px;border-radius:999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 0 3px rgba(11,95,255,.12);
+    }
+    h1{
+      font-family: var(--serif);
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      font-size: clamp(34px, 4vw, 52px);
+      margin: 14px 0 8px;
+    }
+    .subhead{
+      max-width: 70ch;
+      color: rgba(0,0,0,.72);
+      font-size: 16px;
+      margin: 0 0 14px;
+    }
+    .metaRow{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 10px 12px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .pill{
+      border: 1px solid var(--hairline);
+      background: rgba(255,255,255,.78);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: rgba(0,0,0,.72);
+    }
+    .pill strong{ color: rgba(0,0,0,.85); }
+    .toolbar{
+      margin-left:auto;
+      display:flex;
+      gap:10px;
+      flex-wrap: wrap;
+    }
+    button, .btn{
+      appearance:none;
+      border: 1px solid var(--hairline);
+      background: rgba(255,255,255,.85);
+      color: rgba(0,0,0,.86);
+      padding: 9px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-size: 13px;
+      transition: transform .08s ease, box-shadow .15s ease, border-color .15s ease;
+    }
+    button:hover, .btn:hover{ transform: translateY(-1px); box-shadow: 0 10px 24px rgba(0,0,0,.08); border-color: rgba(0,0,0,.18); }
+    button.primary{
+      background: linear-gradient(90deg, rgba(11,95,255,.95), rgba(106,0,255,.85));
+      color:white;
+      border-color: transparent;
+    }
+    button.ghost{
+      background: transparent;
+    }
+
+    /* Sections */
+    main{
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1.1fr .55fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 980px){
+      main{ grid-template-columns: 1fr; }
+      .sidebar{ position: static !important; }
+    }
+
+    .card{
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 28px rgba(0,0,0,.06);
+      overflow: hidden;
+    }
+    .card .hd{
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--hairline);
+      background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.78));
+    }
+    .card .hd h2{
+      margin:0;
+      font-family: var(--serif);
+      letter-spacing: -0.01em;
+      font-size: 22px;
+      line-height: 1.2;
+    }
+    .card .hd p{
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 75ch;
+    }
+    .card .bd{
+      padding: 16px 18px 18px;
+    }
+
+    /* Quanta-ish “article” typography */
+    .prose{
+      font-family: var(--serif);
+      font-size: 18px;
+      line-height: 1.65;
+      color: rgba(0,0,0,.88);
+    }
+    .prose p{ margin: 0 0 14px; }
+    .prose strong{ font-weight: 700; }
+    .pull{
+      border-left: 3px solid rgba(11,95,255,.55);
+      padding: 10px 14px;
+      margin: 16px 0;
+      border-radius: 12px;
+      background: rgba(11,95,255,.06);
+      color: rgba(0,0,0,.86);
+    }
+
+    /* Sidebar */
+    .sidebar{
+      position: sticky;
+      top: 16px;
+      display:flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .mini{
+      padding: 14px 14px;
+    }
+    .mini h3{
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+      color: rgba(0,0,0,.7);
+    }
+    .toc a{
+      display:block;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      color: rgba(0,0,0,.78);
+      font-size: 14px;
+    }
+    .toc a:hover{
+      background: rgba(0,0,0,.03);
+      border-color: rgba(0,0,0,.08);
+      text-decoration:none;
+    }
+    .progress{
+      height: 10px;
+      background: rgba(0,0,0,.06);
+      border-radius: 999px;
+      overflow:hidden;
+      border: 1px solid rgba(0,0,0,.06);
+    }
+    .bar{
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 999px;
+      transition: width .2s ease;
+    }
+    .small{
+      color: rgba(0,0,0,.62);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    /* PTES timeline */
+    .timeline{
+      display:grid;
+      grid-template-columns: repeat(7, minmax(0,1fr));
+      gap: 10px;
+      margin: 14px 0 0;
+    }
+    @media (max-width: 980px){
+      .timeline{ grid-template-columns: 1fr; }
+    }
+    .phase{
+      border: 1px solid var(--hairline);
+      background: rgba(255,255,255,.92);
+      border-radius: 16px;
+      padding: 12px 12px;
+      cursor: pointer;
+      transition: transform .08s ease, box-shadow .15s ease;
+    }
+    .phase:hover{ transform: translateY(-1px); box-shadow: 0 10px 24px rgba(0,0,0,.07); }
+    .phase .tag{
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,.55);
+    }
+    .phase .name{
+      font-weight: 750;
+      margin-top: 6px;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+    .phase .hint{
+      margin-top: 8px;
+      font-size: 12px;
+      color: rgba(0,0,0,.62);
+    }
+    .drawer{
+      margin-top: 12px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--hairline);
+      background: rgba(0,0,0,.02);
+      display:none;
+    }
+    .drawer p{ margin:0; font-size: 14px; color: rgba(0,0,0,.76); }
+    .drawer ul{ margin: 10px 0 0; padding-left: 18px; color: rgba(0,0,0,.74); font-size: 14px; }
+    .drawer li{ margin: 6px 0; }
+
+    /* Vocab */
+    .vocabGrid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    @media (max-width: 720px){
+      .vocabGrid{ grid-template-columns: 1fr; }
+    }
+    .term{
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 12px 12px;
+      background: rgba(255,255,255,.92);
+    }
+    .term .top{
+      display:flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    }
+    .term h4{
+      margin:0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .term .chip{
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      color: rgba(0,0,0,.6);
+      background: rgba(0,0,0,.02);
+      white-space: nowrap;
+    }
+    .term p{
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: rgba(0,0,0,.72);
+    }
+    .term details{
+      margin-top: 8px;
+    }
+    details summary{
+      cursor:pointer;
+      list-style:none;
+      font-size: 12px;
+      color: rgba(0,0,0,.65);
+      font-family: var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    details summary::-webkit-details-marker{ display:none; }
+    details .more{
+      margin-top: 8px;
+      font-size: 13px;
+      color: rgba(0,0,0,.72);
+    }
+
+    /* Prompts */
+    .prompt{
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 14px 14px;
+      background: rgba(255,255,255,.92);
+      margin: 12px 0;
+    }
+    .prompt .row{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .badge{
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      color: rgba(0,0,0,.62);
+      background: rgba(0,0,0,.02);
+    }
+    .marks{
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(11,122,60,.22);
+      background: rgba(11,122,60,.06);
+      color: rgba(11,122,60,.95);
+    }
+    .prompt h3{
+      margin: 10px 0 8px;
+      font-family: var(--serif);
+      letter-spacing: -0.01em;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+    .prompt p{
+      margin: 0 0 10px;
+      color: rgba(0,0,0,.72);
+      font-size: 14px;
+    }
+    textarea{
+      width:100%;
+      min-height: 120px;
+      resize: vertical;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--hairline);
+      background: rgba(0,0,0,.02);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.45;
+      color: rgba(0,0,0,.86);
+      outline: none;
+    }
+    textarea:focus{
+      border-color: rgba(11,95,255,.45);
+      box-shadow: 0 0 0 4px rgba(11,95,255,.12);
+      background: rgba(255,255,255,.96);
+    }
+    .actions{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      align-items:center;
+      justify-content: space-between;
+    }
+    .leftActions{ display:flex; gap:10px; flex-wrap: wrap; }
+    .reveal{
+      display:none;
+      margin-top: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(11,95,255,.22);
+      background: rgba(11,95,255,.06);
+      padding: 12px 12px;
+    }
+    .reveal h4{
+      margin:0 0 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,.7);
+    }
+    .reveal p, .reveal ul{ margin:0; color: rgba(0,0,0,.78); font-size: 14px; }
+    .reveal ul{ margin-top: 8px; padding-left: 18px; }
+    .reveal li{ margin: 6px 0; }
+
+    footer{
+      margin-top: 18px;
+      color: rgba(0,0,0,.62);
+      font-size: 12px;
+      text-align:center;
+    }
+    .note{
+      border: 1px dashed rgba(0,0,0,.2);
+      background: rgba(255,255,255,.75);
+      border-radius: 16px;
+      padding: 12px 12px;
+      color: rgba(0,0,0,.72);
+      font-size: 13px;
+    }
+    .note strong{ color: rgba(0,0,0,.86); }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header class="hero" id="top">
+      <div class="kicker"><span class="dot"></span> Interactive case walkthrough · IB CS HL Paper 3 style</div>
+      <h1>Ethical Penetration Testing in a Hospital Network</h1>
+      <p class="subhead">
+        A Quanta-style guided reading: we’ll build the story, unpack the vocabulary, then practice exam-style prompts.
+        You write first—then reveal a sample response.
+      </p>
+
+      <div class="metaRow">
+        <div class="pill"><strong>Scenario:</strong> CyberHealth Security ↔ MedTechPro Hospital</div>
+        <div class="pill"><strong>Framework:</strong> PTES (7 phases)</div>
+        <div class="pill"><strong>Focus:</strong> ethics + continuity + privacy</div>
+
+        <div class="toolbar">
+          <button class="primary" id="jumpPrompts">Jump to prompts</button>
+          <button id="saveAll">Save my work</button>
+          <button class="ghost" id="clearAll" title="Clears saved local notes">Clear saved</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Main column -->
+      <div class="stack" style="display:flex;flex-direction:column;gap:14px;">
+        <!-- Theme / Story -->
+        <section class="card" id="theme">
+          <div class="hd">
+            <h2>1) Main theme: “Test the system—without harming the patient.”</h2>
+            <p>
+              The hospital depends on electronic health records, internal communications, and IoT-enabled medical devices.
+              A penetration test must find real weaknesses while protecting privacy and keeping services running.
+            </p>
+          </div>
+          <div class="bd prose">
+            <p>
+              CyberHealth Security has been hired to review MedTechPro Hospital’s cybersecurity.
+              Their job is not to “break things for fun.” It’s to <strong>simulate real attacker behavior</strong> and
+              reveal vulnerabilities before criminals do—especially in places where failure has human consequences.
+            </p>
+
+            <div class="pull">
+              In healthcare, the “cost” of a vulnerability isn’t only money. It can be <strong>patient safety</strong>,
+              <strong>service continuity</strong>, and <strong>trust</strong>.
+            </div>
+
+            <p>
+              The case study frames the work through the <strong>Penetration Testing Execution Standard (PTES)</strong>,
+              a structured seven-phase process: prepare, gather intelligence, model threats, analyze vulnerabilities,
+              attempt exploitation (carefully), evaluate post-exploitation impact, and report clearly.
+            </p>
+          </div>
+        </section>
+
+        <!-- PTES -->
+        <section class="card" id="ptes">
+          <div class="hd">
+            <h2>2) The PTES process (7 phases)</h2>
+            <p>Click a phase to expand the “why it matters” and what you should be thinking about in a hospital context.</p>
+          </div>
+          <div class="bd">
+            <div class="timeline" id="timeline">
+              <!-- Phases injected by JS -->
+            </div>
+
+            <div class="note" style="margin-top:14px;">
+              <strong>Exam habit:</strong> When asked about “how” to run the test, anchor your answer to the PTES phases,
+              and keep returning to ethics: authorization, confidentiality/integrity, non-disruption, and reporting.
+            </div>
+          </div>
+        </section>
+
+        <!-- Ethics -->
+        <section class="card" id="ethics">
+          <div class="hd">
+            <h2>3) Ethical constraints you must keep in-frame</h2>
+            <p>These aren’t a “bonus paragraph.” In this case study, they’re the operating rules.</p>
+          </div>
+          <div class="bd prose">
+            <p><strong>Proper authorization:</strong> testing happens only with explicit approval and agreed rules of engagement.</p>
+            <p><strong>Confidentiality + integrity:</strong> protect sensitive patient data, and avoid altering clinical records.</p>
+            <p><strong>Non-disruption:</strong> tests must avoid interrupting critical services and medical devices.</p>
+            <p><strong>Reporting + responsiveness:</strong> findings must be documented clearly and turned into actionable improvements.</p>
+            <div class="pull">
+              A strong Paper 3 response constantly balances: <strong>realism</strong> (simulate attackers) vs <strong>safety</strong> (don’t create harm).
+            </div>
+          </div>
+        </section>
+
+        <!-- Vocab -->
+        <section class="card" id="vocab">
+          <div class="hd">
+            <h2>4) Vocabulary toolkit</h2>
+            <p>
+              Tap “Examples / notes” on any term. (These are definition-level, not “how-to attack” instructions.)
+            </p>
+          </div>
+          <div class="bd">
+            <div class="vocabGrid" id="vocabGrid">
+              <!-- Terms injected by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Prompts -->
+        <section class="card" id="prompts">
+          <div class="hd">
+            <h2>5) Prompts: write first, then reveal</h2>
+            <p>
+              These mix your investigation questions and exam-style prompts (2, 4, 6, 12 marks). Write your answer,
+              then reveal a sample structure.
+            </p>
+          </div>
+          <div class="bd" id="promptList">
+            <!-- Prompts injected by JS -->
+          </div>
+        </section>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="card mini">
+          <h3>Progress</h3>
+          <div class="progress" aria-label="progress bar"><div class="bar" id="bar"></div></div>
+          <div class="small" id="progressText">0% complete</div>
+        </div>
+
+        <div class="card mini toc">
+          <h3>Navigate</h3>
+          <a href="#theme">1) Theme</a>
+          <a href="#ptes">2) PTES</a>
+          <a href="#ethics">3) Ethics</a>
+          <a href="#vocab">4) Vocabulary</a>
+          <a href="#prompts">5) Prompts</a>
+          <a href="#top">Back to top</a>
+        </div>
+
+        <div class="card mini">
+          <h3>Quick exam reminders</h3>
+          <div class="small">
+            <div class="note">
+              <strong>2 marks:</strong> define / outline.<br/>
+              <strong>4 marks:</strong> describe / analyze (2–3 developed points).<br/>
+              <strong>6 marks:</strong> compare / evaluate (trade-offs + context).<br/>
+              <strong>12 marks:</strong> structured discussion (PTES + ethics + hospital constraints).
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      Built as a single HTML file. Your writing saves to this browser (localStorage). Use “Save my work” anytime.
+    </footer>
+  </div>
+
+<script>
+  // ----------------------------
+  // Data (derived from your booklet + md files)
+  // ----------------------------
+  const PTES = [
+    {
+      num: 1,
+      name: "Pre-engagement interactions",
+      hint: "Goals, scope, rules, timeline.",
+      why: "This phase prevents accidental harm. In a hospital, the scope must explicitly protect critical devices and services.",
+      bullets: [
+        "Define goals: protect patient data, maintain continuity, meet regulations.",
+        "Confirm scope boundaries: what systems are in/out (EHR, IoT devices, comms).",
+        "Agree rules of engagement: what methods are allowed; how to communicate incidents.",
+        "Choose approach: black box / white box / grey box and justify."
+      ]
+    },
+    {
+      num: 2,
+      name: "Intelligence gathering",
+      hint: "OSINT + recon, map the footprint.",
+      why: "You learn what an attacker could learn without breaking anything—then plan safer, more targeted testing.",
+      bullets: [
+        "OSINT: public info about staff, tech stack, policies, exposed portals.",
+        "Search techniques can reveal accidentally public files or endpoints.",
+        "Network scanning/mapping (authorized): discover devices, IPs, topology.",
+        "Social engineering reconnaissance (ethical constraints apply)."
+      ]
+    },
+    {
+      num: 3,
+      name: "Threat modelling",
+      hint: "Who attacks? How? What matters most?",
+      why: "Hospitals have unique threats: valuable records, high uptime needs, and many connected devices.",
+      bullets: [
+        "Identify adversaries: criminals, insiders, opportunists.",
+        "Assess capability + intent: what would they do with access?",
+        "Map methods: malware, social engineering, network attacks.",
+        "Rank assets: EHR systems, devices, admin systems, backups."
+      ]
+    },
+    {
+      num: 4,
+      name: "Vulnerability analysis",
+      hint: "Find and confirm weaknesses.",
+      why: "Balance automated scanning with careful manual checks, prioritizing safety and impact.",
+      bullets: [
+        "Automated scans for known issues (patching, misconfigurations).",
+        "Manual review for subtle or complex weaknesses.",
+        "Assess impact on operations and patient safety.",
+        "Prioritize: ease of exploitation + potential damage."
+      ]
+    },
+    {
+      num: 5,
+      name: "Exploitation",
+      hint: "Attempt controlled breach.",
+      why: "In healthcare, exploitation must be controlled to avoid downtime or unsafe device behavior.",
+      bullets: [
+        "Targeted, minimal-risk attempts to demonstrate real exposure.",
+        "Prefer proof-of-concept with safeguards over broad disruption.",
+        "Demonstrate impact: what access could be achieved?",
+        "Document everything for reporting."
+      ]
+    },
+    {
+      num: 6,
+      name: "Post-exploitation",
+      hint: "What could an attacker do next?",
+      why: "Shows the real-world consequences: data access, privilege escalation, persistence, operational impact.",
+      bullets: [
+        "Identify what sensitive data becomes reachable post-breach.",
+        "Check privilege escalation paths and segmentation quality.",
+        "Consider persistence (long-term access) and detection signals.",
+        "Assess impact on services + safety; review logs/forensics traces."
+      ]
+    },
+    {
+      num: 7,
+      name: "Reporting",
+      hint: "Turn findings into action.",
+      why: "A strong report is a roadmap: what’s wrong, why it matters, and what to fix first.",
+      bullets: [
+        "Describe vulnerabilities, exploitation evidence, and impact.",
+        "Provide prioritized, actionable recommendations.",
+        "Summarize overall security posture and next steps.",
+        "Support incident detection, response strategies, and recovery."
+      ]
+    }
+  ];
+
+  const VOCAB = [
+    { term:"Electronic Health Record (EHR)", type:"core", def:"A computer system that collects, stores, and manages patient health data, enabling secure access and exchange.", more:"Think: accuracy + availability + access control. The EHR is a critical asset because compromise affects privacy and care decisions." },
+    { term:"Penetration testing", type:"core", def:"A controlled simulation of attacker behavior to find vulnerabilities and assess real risk.", more:"In this case, testing must be ethical and non-disruptive while still realistic enough to reveal weaknesses." },
+    { term:"PTES", type:"framework", def:"A seven-phase standard for planning, executing, and reporting a penetration test.", more:"Use PTES as your structure in long-form answers: pre-engagement → intel → threat model → vuln analysis → exploitation → post-exploitation → reporting." },
+    { term:"Black box / White box / Grey box", type:"approaches", def:"Testing with no info / full internal info / partial info respectively.", more:"Hospital twist: black box is realistic but can be slower; white box is thorough but less realistic; grey box balances depth and safety if scoped carefully." },
+    { term:"OSINT", type:"intel", def:"Collecting and analyzing publicly available information to produce actionable intelligence.", more:"OSINT can help defenders—but attackers also use it. In answers, mention ethical boundaries and authorization for deeper recon." },
+    { term:"Search engine dorking", type:"intel", def:"Using advanced search operators to locate information that is public but unintentionally exposed.", more:"In a hospital, exposed portals or documents can create major privacy and operational risks." },
+    { term:"Network scanning", type:"network", def:"Discovering active devices and services by sending probes and analyzing responses.", more:"In healthcare, scanning must be carefully scheduled/limited to avoid affecting fragile systems or devices." },
+    { term:"Network mapping / topology", type:"network", def:"Creating a representation of devices and connections (structure and data flow).", more:"Mapping supports segmentation decisions and helps identify high-risk paths to EHR or device networks." },
+    { term:"IP address", type:"network", def:"A numeric label identifying a device on a network, enabling routing and communication.", more:"In scanning/mapping, IPs are catalogued to understand scope—again, only with authorization." },
+    { term:"Social engineering", type:"human", def:"Manipulating people to reveal information or perform actions that compromise security.", more:"Hospitals are vulnerable because urgency and trust are high; processes must prevent bypassing controls." },
+    { term:"Vishing / Pretexting", type:"human", def:"Voice phishing / using a fabricated story to gain trust and extract info.", more:"In exam answers, connect these to staff training, verification procedures, and incident reporting." },
+    { term:"Data integrity", type:"ethics", def:"Ensuring data is accurate, consistent, and not improperly altered.", more:"Critical for clinical decisions: altered records can cause direct patient harm." },
+    { term:"Rules of engagement", type:"ethics", def:"Agreed boundaries, permissions, methods, communication, and data handling for the test.", more:"Use this to justify why the team can test safely while the hospital operates." },
+    { term:"Security posture assessment", type:"ethics", def:"A holistic evaluation of internal and external defenses to gauge readiness and gaps.", more:"Reporting should include a posture summary plus prioritized fixes." },
+    { term:"Response plan", type:"operations", def:"A plan for incident detection, response strategies, and recovery processes.", more:"In long answers, connect reporting outputs to improvements in detection, response, and recovery." }
+  ];
+
+  const PROMPTS = [
+    {
+      id: "inv-hospital-tech",
+      badge: "Investigation",
+      marks: null,
+      title: "To what extent is MedTechPro ‘heavily reliant on technology’ like real hospitals?",
+      desc: "Ground your answer in realistic examples: EHRs, internal comms, and IoT medical devices. Mention variation across hospitals.",
+      sample: [
+        "Many modern hospitals rely heavily on EHRs for charting, prescribing, labs, and coordination across departments.",
+        "Hospitals often use connected devices (monitors, pumps, imaging systems) and networked workstations, which expands the attack surface.",
+        "However, reliance varies by region and funding—legacy systems and partial integration are common, so ‘fully smart’ hospitals are not universal."
+      ]
+    },
+    {
+      id: "inv-privacy-why",
+      badge: "Investigation",
+      marks: null,
+      title: "Why assess privacy of patient data specifically?",
+      desc: "Explain why patient data is uniquely sensitive in healthcare (trust + harm + legal/ethical obligations).",
+      sample: [
+        "Patient records contain highly sensitive personal and medical information; disclosure can cause identity theft, discrimination, or personal harm.",
+        "Healthcare organizations have ethical duties of confidentiality and often face strict regulatory requirements.",
+        "Breaches reduce trust and may disrupt care if systems must be taken offline to respond."
+      ]
+    },
+    {
+      id: "inv-other-data",
+      badge: "Investigation",
+      marks: null,
+      title: "Besides patient data, what other hospital data is worth protecting?",
+      desc: "List categories and justify why each matters.",
+      sample: [
+        "Operational/infrastructure data: network configs, device inventories, schedules—could enable attacks or disruption.",
+        "Financial/business data: billing, contracts, payroll—targets for fraud and extortion.",
+        "Strategic/reputation data: incident reports, internal investigations—could cause public harm if leaked."
+      ]
+    },
+    {
+      id: "inv-best-approach",
+      badge: "Investigation",
+      marks: null,
+      title: "Which testing approach fits best here: black box, grey box, or white box?",
+      desc: "Pick one and argue it—then explicitly describe what you would test ‘blind’ vs ‘with knowledge.’",
+      sample: [
+        "A strong choice is grey box: it balances realism with safety and efficiency.",
+        "Black-box elements can assess external-facing systems (public portals, perimeter exposure) realistically.",
+        "White-box elements can be used on high-risk internal systems with safeguards (EHR test environment, limited credentials, anonymized data)."
+      ]
+    },
+    {
+      id: "exam-2-pretexting",
+      badge: "Exam",
+      marks: "2 marks",
+      title: "Outline what is understood by pretexting.",
+      desc: "Two crisp sentences: definition + what it tries to obtain.",
+      sample: [
+        "Pretexting is using a fabricated story or identity to gain someone’s trust.",
+        "The goal is to trick them into revealing sensitive information or performing actions that compromise security."
+      ]
+    },
+    {
+      id: "exam-2-response-plan",
+      badge: "Exam",
+      marks: "2 marks",
+      title: "Outline what is understood by a response plan.",
+      desc: "Define, then name key components.",
+      sample: [
+        "A response plan is a documented strategy for handling cybersecurity incidents.",
+        "It typically covers detection, response/containment, and recovery to reduce damage and restore services."
+      ]
+    },
+    {
+      id: "exam-4-blackbox",
+      badge: "Exam",
+      marks: "4 marks",
+      title: "Analyse the convenience of using a black box approach for this scenario.",
+      desc: "Give 2–3 developed points: realism vs time/cost vs risk to operations.",
+      sample: [
+        "Benefit: realistic simulation of an external attacker and highlights obvious perimeter weaknesses.",
+        "Limitation: slower discovery and may miss deep internal flaws without insider info; higher cost/time.",
+        "In a hospital, purely black-box testing may increase operational risk if broad discovery is needed; strict rules of engagement are essential."
+      ]
+    },
+    {
+      id: "exam-4-reporting",
+      badge: "Exam",
+      marks: "4 marks",
+      title: "Describe how reporting and responsiveness should be handled in this context.",
+      desc: "Describe what goes in the report + how urgent findings are communicated.",
+      sample: [
+        "Report should document vulnerabilities, evidence of impact, and prioritized fixes (actionable recommendations).",
+        "Include an overall security posture assessment and clear remediation roadmap.",
+        "Responsiveness: establish escalation paths for critical findings (e.g., immediate notification to IT/security) without exposing patient data in the report."
+      ]
+    },
+    {
+      id: "exam-6-confidentiality",
+      badge: "Exam",
+      marks: "6 marks",
+      title: "Evaluate how data confidentiality and integrity can be ensured during testing.",
+      desc: "Discuss safeguards: authorization, least access, anonymized data, logging, segmentation, change control.",
+      sample: [
+        "Use strict authorization and rules of engagement defining what data can be accessed and how it’s handled.",
+        "Apply least privilege and test accounts; prefer anonymized/synthetic datasets for EHR validation.",
+        "Ensure change control to prevent accidental alteration of records; keep detailed logs for auditability.",
+        "Schedule/limit tests to reduce disruption; segment networks so testing cannot spill into critical device operations."
+      ]
+    },
+    {
+      id: "exam-12-continuity",
+      badge: "Exam",
+      marks: "12 marks",
+      title: "Explain how the penetration test can run while the hospital continues operating.",
+      desc: "Use a structured essay: PTES anchor + ethics + concrete operational controls.",
+      sample: [
+        "Pre-engagement: define strict scope, ‘no-disruption’ rules, maintenance windows, and escalation contacts.",
+        "Intel/threat model/vuln analysis: prioritize passive or low-impact discovery first; focus on highest-risk assets.",
+        "Controlled exploitation: use limited proof-of-concept testing, avoid actions that could crash devices or interrupt care.",
+        "Post-exploitation: assess impact using least-invasive methods; coordinate with IT for monitoring and rollback plans.",
+        "Reporting: deliver prioritized mitigations and connect findings to an incident response plan (detection, response, recovery)."
+      ]
+    }
+  ];
+
+  // ----------------------------
+  // Render helpers
+  // ----------------------------
+  const el = (tag, attrs={}, children=[]) => {
+    const node = document.createElement(tag);
+    for (const [k,v] of Object.entries(attrs)){
+      if (k === "class") node.className = v;
+      else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+      else if (k === "html") node.innerHTML = v;
+      else node.setAttribute(k, v);
+    }
+    for (const ch of (Array.isArray(children) ? children : [children])){
+      if (ch === null || ch === undefined) continue;
+      node.appendChild(typeof ch === "string" ? document.createTextNode(ch) : ch);
+    }
+    return node;
+  };
+
+  // ----------------------------
+  // PTES timeline
+  // ----------------------------
+  const timeline = document.getElementById("timeline");
+  PTES.forEach(p => {
+    const box = el("div", { class:"phase", tabindex:"0", role:"button", "aria-expanded":"false" });
+    box.appendChild(el("div", { class:"tag" }, `Phase ${p.num}`));
+    box.appendChild(el("div", { class:"name" }, p.name));
+    box.appendChild(el("div", { class:"hint" }, p.hint));
+
+    const drawer = el("div", { class:"drawer" }, [
+      el("p", {}, p.why),
+      el("ul", {}, p.bullets.map(b => el("li", {}, b)))
+    ]);
+
+    const toggle = () => {
+      const open = drawer.style.display === "block";
+      drawer.style.display = open ? "none" : "block";
+      box.setAttribute("aria-expanded", String(!open));
+    };
+    box.addEventListener("click", toggle);
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+    });
+
+    const wrap = el("div", {}, [box, drawer]);
+    timeline.appendChild(wrap);
+  });
+
+  // ----------------------------
+  // Vocab cards
+  // ----------------------------
+  const vocabGrid = document.getElementById("vocabGrid");
+  VOCAB.forEach(v => {
+    const card = el("div", { class:"term" }, [
+      el("div", { class:"top" }, [
+        el("h4", {}, v.term),
+        el("span", { class:"chip" }, v.type)
+      ]),
+      el("p", {}, v.def),
+      el("details", {}, [
+        el("summary", {}, "Examples / notes"),
+        el("div", { class:"more" }, v.more)
+      ])
+    ]);
+    vocabGrid.appendChild(card);
+  });
+
+  // ----------------------------
+  // Prompts (with writing + reveal)
+  // ----------------------------
+  const promptList = document.getElementById("promptList");
+
+  const storageKey = (id) => `casewalk:${id}`;
+  const revealKey  = (id) => `casewalk:${id}:reveal`;
+
+  const renderPrompt = (p) => {
+    const taId = `ta_${p.id}`;
+    const revId = `rev_${p.id}`;
+
+    const promptCard = el("div", { class:"prompt" }, []);
+    const row = el("div", { class:"row" }, [
+      el("span", { class:"badge" }, p.badge),
+      p.marks ? el("span", { class:"marks" }, p.marks) : el("span", { class:"marks", style:"border-color:rgba(181,71,8,.22);background:rgba(181,71,8,.06);color:rgba(181,71,8,.95);" }, "Open-ended")
+    ]);
+    promptCard.appendChild(row);
+
+    promptCard.appendChild(el("h3", {}, p.title));
+    promptCard.appendChild(el("p", {}, p.desc));
+
+    const ta = el("textarea", { id: taId, placeholder: "Write your answer here… (saved locally in your browser)" });
+    promptCard.appendChild(ta);
+
+    const reveal = el("div", { class:"reveal", id: revId }, [
+      el("h4", {}, "Sample answer (structure + key points)"),
+      el("ul", {}, p.sample.map(x => el("li", {}, x)))
+    ]);
+    promptCard.appendChild(reveal);
+
+    const save = () => {
+      localStorage.setItem(storageKey(p.id), ta.value);
+      updateProgress();
+    };
+
+    const toggleReveal = () => {
+      const isOpen = reveal.style.display === "block";
+      reveal.style.display = isOpen ? "none" : "block";
+      localStorage.setItem(revealKey(p.id), String(!isOpen));
+      updateProgress();
+    };
+
+    const clear = () => {
+      ta.value = "";
+      reveal.style.display = "none";
+      localStorage.removeItem(storageKey(p.id));
+      localStorage.removeItem(revealKey(p.id));
+      updateProgress();
+    };
+
+    const actions = el("div", { class:"actions" }, [
+      el("div", { class:"leftActions" }, [
+        el("button", { class:"primary", onclick: toggleReveal }, "Reveal / hide sample answer"),
+        el("button", { onclick: save }, "Save this answer")
+      ]),
+      el("button", { class:"ghost", onclick: clear }, "Reset")
+    ]);
+
+    promptCard.appendChild(actions);
+
+    // Restore state
+    ta.value = localStorage.getItem(storageKey(p.id)) || "";
+    const revState = localStorage.getItem(revealKey(p.id));
+    if (revState === "true") reveal.style.display = "block";
+
+    // Autosave lightly
+    let t = null;
+    ta.addEventListener("input", () => {
+      clearTimeout(t);
+      t = setTimeout(save, 250);
+    });
+
+    return promptCard;
+  };
+
+  PROMPTS.forEach(p => promptList.appendChild(renderPrompt(p)));
+
+  // ----------------------------
+  // Progress: "answered" = textarea has >= 20 chars; "engaged" = reveal opened
+  // ----------------------------
+  const updateProgress = () => {
+    const total = PROMPTS.length;
+    let done = 0;
+
+    PROMPTS.forEach(p => {
+      const text = (localStorage.getItem(storageKey(p.id)) || "").trim();
+      const revealed = localStorage.getItem(revealKey(p.id)) === "true";
+      // Count as complete if they've written something meaningful OR they opened reveal and wrote a bit.
+      if (text.length >= 20) done += 1;
+      else if (revealed && text.length >= 1) done += 0.5;
+    });
+
+    const pct = Math.min(100, Math.round((done / total) * 100));
+    document.getElementById("bar").style.width = pct + "%";
+    document.getElementById("progressText").textContent = `${pct}% complete (${done.toFixed(1)} / ${total})`;
+  };
+
+  updateProgress();
+
+  // ----------------------------
+  // Global buttons
+  // ----------------------------
+  document.getElementById("jumpPrompts").addEventListener("click", () => {
+    document.getElementById("prompts").scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+
+  document.getElementById("saveAll").addEventListener("click", () => {
+    // State is already in localStorage via autosave; this is a friendly confirmation.
+    updateProgress();
+    const btn = document.getElementById("saveAll");
+    const old = btn.textContent;
+    btn.textContent = "Saved ✓";
+    setTimeout(() => btn.textContent = old, 900);
+  });
+
+  document.getElementById("clearAll").addEventListener("click", () => {
+    if (!confirm("Clear all saved answers and reveal states on this device?")) return;
+    PROMPTS.forEach(p => {
+      localStorage.removeItem(storageKey(p.id));
+      localStorage.removeItem(revealKey(p.id));
+    });
+    // reload to refresh textareas quickly
+    location.reload();
+  });
+
+  // Update progress on scroll a little (keeps it feeling alive)
+  window.addEventListener("focus", updateProgress);
+</script>
+</body>
+</html>
